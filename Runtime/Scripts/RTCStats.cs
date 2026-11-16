@@ -268,7 +268,7 @@ namespace Unity.WebRTC
 
         internal bool GetBool(string key)
         {
-            if (!NativeMethods.StatsMemberIsDefined(m_members[key].self))
+            if (!m_members.ContainsKey(key) || !NativeMethods.StatsMemberIsDefined(m_members[key].self))
             {
                 return default;
             }
@@ -278,7 +278,7 @@ namespace Unity.WebRTC
 
         internal int GetInt(string key)
         {
-            if (!NativeMethods.StatsMemberIsDefined(m_members[key].self))
+            if (!m_members.ContainsKey(key) || !NativeMethods.StatsMemberIsDefined(m_members[key].self))
             {
                 return default;
             }
@@ -288,7 +288,7 @@ namespace Unity.WebRTC
 
         internal uint GetUnsignedInt(string key)
         {
-            if (!NativeMethods.StatsMemberIsDefined(m_members[key].self))
+            if (!m_members.ContainsKey(key) || !NativeMethods.StatsMemberIsDefined(m_members[key].self))
             {
                 return default;
             }
@@ -298,7 +298,7 @@ namespace Unity.WebRTC
 
         internal long GetLong(string key)
         {
-            if (!NativeMethods.StatsMemberIsDefined(m_members[key].self))
+            if (!m_members.ContainsKey(key) || !NativeMethods.StatsMemberIsDefined(m_members[key].self))
             {
                 return default;
             }
@@ -308,7 +308,7 @@ namespace Unity.WebRTC
 
         internal ulong GetUnsignedLong(string key)
         {
-            if (!NativeMethods.StatsMemberIsDefined(m_members[key].self))
+            if (!m_members.ContainsKey(key) || !NativeMethods.StatsMemberIsDefined(m_members[key].self))
             {
                 return default;
             }
@@ -318,7 +318,7 @@ namespace Unity.WebRTC
 
         internal double GetDouble(string key)
         {
-            if (!NativeMethods.StatsMemberIsDefined(m_members[key].self))
+            if (!m_members.ContainsKey(key) || !NativeMethods.StatsMemberIsDefined(m_members[key].self))
             {
                 return default;
             }
@@ -328,7 +328,7 @@ namespace Unity.WebRTC
 
         internal string GetString(string key)
         {
-            if (!NativeMethods.StatsMemberIsDefined(m_members[key].self))
+            if (!m_members.ContainsKey(key) || !NativeMethods.StatsMemberIsDefined(m_members[key].self))
             {
                 return default;
             }
@@ -338,7 +338,7 @@ namespace Unity.WebRTC
 
         internal bool[] GetBoolArray(string key)
         {
-            if (!NativeMethods.StatsMemberIsDefined(m_members[key].self))
+            if (!m_members.ContainsKey(key) || !NativeMethods.StatsMemberIsDefined(m_members[key].self))
             {
                 return default;
             }
@@ -349,7 +349,7 @@ namespace Unity.WebRTC
 
         internal int[] GetIntArray(string key)
         {
-            if (!NativeMethods.StatsMemberIsDefined(m_members[key].self))
+            if (!m_members.ContainsKey(key) || !NativeMethods.StatsMemberIsDefined(m_members[key].self))
             {
                 return default;
             }
@@ -360,7 +360,7 @@ namespace Unity.WebRTC
 
         internal uint[] GetUnsignedIntArray(string key)
         {
-            if (!NativeMethods.StatsMemberIsDefined(m_members[key].self))
+            if (!m_members.ContainsKey(key) || !NativeMethods.StatsMemberIsDefined(m_members[key].self))
             {
                 return default;
             }
@@ -371,7 +371,7 @@ namespace Unity.WebRTC
 
         internal long[] GetLongArray(string key)
         {
-            if (!NativeMethods.StatsMemberIsDefined(m_members[key].self))
+            if (!m_members.ContainsKey(key) || !NativeMethods.StatsMemberIsDefined(m_members[key].self))
             {
                 return default;
             }
@@ -382,7 +382,7 @@ namespace Unity.WebRTC
 
         internal ulong[] GetUnsignedLongArray(string key)
         {
-            if (!NativeMethods.StatsMemberIsDefined(m_members[key].self))
+            if (!m_members.ContainsKey(key) || !NativeMethods.StatsMemberIsDefined(m_members[key].self))
             {
                 return default;
             }
@@ -393,7 +393,7 @@ namespace Unity.WebRTC
 
         internal double[] GetDoubleArray(string key)
         {
-            if (!NativeMethods.StatsMemberIsDefined(m_members[key].self))
+            if (!m_members.ContainsKey(key) || !NativeMethods.StatsMemberIsDefined(m_members[key].self))
             {
                 return default;
             }
@@ -404,7 +404,7 @@ namespace Unity.WebRTC
 
         internal string[] GetStringArray(string key)
         {
-            if (!NativeMethods.StatsMemberIsDefined(m_members[key].self))
+            if (!m_members.ContainsKey(key) || !NativeMethods.StatsMemberIsDefined(m_members[key].self))
             {
                 return default;
             }
@@ -415,7 +415,7 @@ namespace Unity.WebRTC
 
         internal Dictionary<string, double> GetMapStringDouble(string key)
         {
-            if (!NativeMethods.StatsMemberIsDefined(m_members[key].self))
+            if (!m_members.ContainsKey(key) || !NativeMethods.StatsMemberIsDefined(m_members[key].self))
             {
                 return default;
             }

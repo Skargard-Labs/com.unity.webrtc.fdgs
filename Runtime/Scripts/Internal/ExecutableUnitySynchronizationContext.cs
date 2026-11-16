@@ -168,7 +168,16 @@ namespace Unity.WebRTC
                 {
                     var work = m_CurrentFrameWork[0];
                     m_CurrentFrameWork.RemoveAt(0);
-                    work.Invoke();
+                    // SKGD patch: one failing callback (e.g. a stats report the parser chokes on) used to
+                    // end this batch and, through ExecuteAndAppendNextExecute, every later callback too
+                    try
+                    {
+                        work.Invoke();
+                    }
+                    catch (Exception e)
+                    {
+                        UnityEngine.Debug.LogException(e);
+                    }
                 }
             }
         }
@@ -186,12 +195,17 @@ namespace Unity.WebRTC
             if (!UnityEngine.Application.isPlaying)
                 return;
 
-            Execute();
-
-            // UnitySynchronizationContext works by performing work in batches so as not to stall the main thread
-            // forever. Therefore it is safe to re-add ourselves to the delayed work queue. This is how we hook into
-            // the main thread delayed tasks.
-            s_MainThreadContext.Post(SendOrPostCallback, new CallbackObject(ExecuteAndAppendNextExecute));
+            try
+            {
+                Execute();
+            }
+            finally
+            {
+                // UnitySynchronizationContext works by performing work in batches so as not to stall the main thread
+                // forever. Therefore it is safe to re-add ourselves to the delayed work queue. This is how we hook into
+                // the main thread delayed tasks. SKGD patch: in finally, so an exception can't stop the queue for good.
+                s_MainThreadContext.Post(SendOrPostCallback, new CallbackObject(ExecuteAndAppendNextExecute));
+            }
         }
 
         class CallbackObject

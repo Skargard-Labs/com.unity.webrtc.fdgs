@@ -35,6 +35,8 @@ namespace webrtc
         virtual Size GetSize() const = 0;
         virtual UnityRenderingExtTextureFormat GetFormat() const = 0;
         virtual ::webrtc::scoped_refptr<I420BufferInterface> ToI420() = 0;
+        // Whether ToI420() and handle() would return at once: the GPU is done with this buffer's copy.
+        virtual bool IsReady() const { return true; }
 
         virtual const GpuMemoryBufferHandle* handle() const = 0;
 
@@ -54,6 +56,7 @@ namespace webrtc
         UnityRenderingExtTextureFormat GetFormat() const override;
         Size GetSize() const override;
         ::webrtc::scoped_refptr<I420BufferInterface> ToI420() override;
+        bool IsReady() const override;
         const GpuMemoryBufferHandle* handle() const override;
 
     protected:

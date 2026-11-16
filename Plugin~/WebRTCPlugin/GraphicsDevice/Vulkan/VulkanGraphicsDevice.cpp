@@ -475,6 +475,16 @@ namespace webrtc
         return ret;
     }
 
+    bool VulkanGraphicsDevice::IsSynced(const ITexture2D* texture)
+    {
+        if (!m_unityVulkan)
+            return true;
+
+        const VulkanTexture2D* vulkanTexture = static_cast<const VulkanTexture2D*>(texture);
+        std::unique_lock<std::mutex> lock(m_LastStateMtx);
+        return vulkanTexture->currentFrameNumber <= m_LastState.safeFrameNumber;
+    }
+
     bool VulkanGraphicsDevice::ResetSync(const ITexture2D* texture)
     {
         const VulkanTexture2D* vulkanTexture = static_cast<const VulkanTexture2D*>(texture);

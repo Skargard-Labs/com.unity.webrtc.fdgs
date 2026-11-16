@@ -19,7 +19,6 @@ namespace webrtc
         bool is_screencast, std::optional<bool> needs_denoising, TaskQueueFactory* taskQueueFactory)
         : AdaptedVideoTrackSource(/*required_alignment=*/1)
         , is_screencast_(is_screencast)
-        , frame_(nullptr)
         , syncApplicationFramerate_(true)
     {
         taskQueue_ =
@@ -65,22 +64,34 @@ namespace webrtc
 
     void UnityVideoTrackSource::CaptureVideoFrame()
     {
-        if (!frame_)
+        // The newest frame the GPU has finished; it and everything older leave the queue. None finished yet: send
+        // nothing now, a later call will (never wait here: this can run on the render thread).
+        auto ready = pending_.end();
+        for (auto it = pending_.end(); it != pending_.begin();)
+        {
+            --it;
+            const auto& candidate = *it;
+            if (!candidate->HasGpuMemoryBuffer() || candidate->GetGpuMemoryBuffer()->IsReady())
+            {
+                ready = it;
+                break;
+            }
+        }
+        if (ready == pending_.end())
             return;
+        ::webrtc::scoped_refptr<VideoFrame> frame = *ready;
+        pending_.erase(pending_.begin(), ready + 1);
 
-        const int orig_width = frame_->size().width();
-        const int orig_height = frame_->size().height();
+        const int orig_width = frame->size().width();
+        const int orig_height = frame->size().height();
         const int64_t now_us = ::webrtc::TimeMicros();
         FrameAdaptationParams frame_adaptation_params = ComputeAdaptationParams(orig_width, orig_height, now_us);
         if (frame_adaptation_params.should_drop_frame)
-        {
-            frame_ = nullptr;
             return;
-        }
 
-        const webrtc::TimeDelta timestamp = frame_->timestamp();
+        const webrtc::TimeDelta timestamp = frame->timestamp();
         ::webrtc::scoped_refptr<VideoFrameAdapter> frame_adapter(
-            new ::webrtc::RefCountedObject<VideoFrameAdapter>(std::move(frame_)));
+            new ::webrtc::RefCountedObject<VideoFrameAdapter>(std::move(frame)));
 
         ::webrtc::VideoFrame::Builder builder = ::webrtc::VideoFrame::Builder()
                                                     .set_video_frame_buffer(std::move(frame_adapter))
@@ -101,7 +112,10 @@ namespace webrtc
         SendFeedback();
 
         const std::unique_lock<std::mutex> lock(mutex_);
-        frame_ = frame;
+        pending_.push_back(std::move(frame));
+        // Each pending frame holds a pooled GPU buffer (the pool is shared by every track): keep only the newest few
+        while (pending_.size() > kMaxPendingFrames)
+            pending_.pop_front();
 
         if (syncApplicationFramerate_)
             CaptureVideoFrame();

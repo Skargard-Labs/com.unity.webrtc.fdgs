@@ -1,5 +1,6 @@
 #pragma once
 
+#include <deque>
 #include <mutex>
 
 #include <optional>
@@ -80,7 +81,12 @@ namespace webrtc
 
         std::unique_ptr<::webrtc::TaskQueueBase, ::webrtc::TaskQueueDeleter> taskQueue_;
         std::unique_ptr<VideoFrameScheduler> scheduler_;
-        ::webrtc::scoped_refptr<unity::webrtc::VideoFrame> frame_;
+        // Captured frames, oldest first, that may still be waiting for the GPU to finish their copy. Only the newest
+        // finished one is sent: handing WebRTC an unfinished frame made the encoder wait for the render thread, which
+        // on Vulkan is what has to move on for the frame to finish (a timeout, then a dead encoder or a stall).
+        // Unity's "safe" frame number can trail the current one by two frames.
+        static constexpr size_t kMaxPendingFrames = 3;
+        std::deque<::webrtc::scoped_refptr<unity::webrtc::VideoFrame>> pending_;
         bool syncApplicationFramerate_;
     };
 

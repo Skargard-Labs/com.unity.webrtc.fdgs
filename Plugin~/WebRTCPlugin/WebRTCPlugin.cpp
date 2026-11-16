@@ -246,6 +246,19 @@ namespace webrtc
         *values = ConvertArray(vv, length);
         return ConvertArray(vc, length);
     }
+
+    // A stats member read as another type than it holds (or without a value) hit the RTC_CHECK in
+    // Attribute::get<T>() and aborted the whole process. Log it and return an empty value instead.
+    template<typename T>
+    T StatsValueOrEmpty(const ::webrtc::Attribute* member)
+    {
+        if (!member->holds_alternative<T>() || !member->has_value())
+        {
+            RTC_LOG(LS_ERROR) << "Stats member '" << member->name() << "' read as the wrong type or without a value";
+            return T {};
+        }
+        return member->get<T>();
+    }
 } // end namespace webrtc
 } // end namespace unity
 
@@ -704,62 +717,62 @@ extern "C"
         return ConvertString(std::string(member->name()));
     }
 
-    UNITY_INTERFACE_EXPORT bool StatsMemberGetBool(const StatsMember* member) { return member->get<bool>(); }
+    UNITY_INTERFACE_EXPORT bool StatsMemberGetBool(const StatsMember* member) { return StatsValueOrEmpty<bool>(member); }
 
-    UNITY_INTERFACE_EXPORT int32_t StatsMemberGetInt(const StatsMember* member) { return member->get<int32_t>(); }
+    UNITY_INTERFACE_EXPORT int32_t StatsMemberGetInt(const StatsMember* member) { return StatsValueOrEmpty<int32_t>(member); }
 
     UNITY_INTERFACE_EXPORT uint32_t StatsMemberGetUnsignedInt(const StatsMember* member)
     {
-        return member->get<uint32_t>();
+        return StatsValueOrEmpty<uint32_t>(member);
     }
 
-    UNITY_INTERFACE_EXPORT int64_t StatsMemberGetLong(const StatsMember* member) { return member->get<int64_t>(); }
+    UNITY_INTERFACE_EXPORT int64_t StatsMemberGetLong(const StatsMember* member) { return StatsValueOrEmpty<int64_t>(member); }
 
     UNITY_INTERFACE_EXPORT uint64_t StatsMemberGetUnsignedLong(const StatsMember* member)
     {
-        return member->get<uint64_t>();
+        return StatsValueOrEmpty<uint64_t>(member);
     }
 
-    UNITY_INTERFACE_EXPORT double StatsMemberGetDouble(const StatsMember* member) { return member->get<double>(); }
+    UNITY_INTERFACE_EXPORT double StatsMemberGetDouble(const StatsMember* member) { return StatsValueOrEmpty<double>(member); }
 
     UNITY_INTERFACE_EXPORT const char* StatsMemberGetString(const StatsMember* member)
     {
-        return ConvertString(member->get<std::string>());
+        return ConvertString(StatsValueOrEmpty<std::string>(member));
     }
 
     UNITY_INTERFACE_EXPORT bool* StatsMemberGetBoolArray(const StatsMember* member, size_t* length)
     {
-        return ConvertArray(member->get<std::vector<bool>>(), length);
+        return ConvertArray(StatsValueOrEmpty<std::vector<bool>>(member), length);
     }
 
     UNITY_INTERFACE_EXPORT int32_t* StatsMemberGetIntArray(const StatsMember* member, size_t* length)
     {
-        return ConvertArray(member->get<std::vector<int32_t>>(), length);
+        return ConvertArray(StatsValueOrEmpty<std::vector<int32_t>>(member), length);
     }
 
     UNITY_INTERFACE_EXPORT uint32_t* StatsMemberGetUnsignedIntArray(const StatsMember* member, size_t* length)
     {
-        return ConvertArray(member->get<std::vector<uint32_t>>(), length);
+        return ConvertArray(StatsValueOrEmpty<std::vector<uint32_t>>(member), length);
     }
 
     UNITY_INTERFACE_EXPORT int64_t* StatsMemberGetLongArray(const StatsMember* member, size_t* length)
     {
-        return ConvertArray(member->get<std::vector<int64_t>>(), length);
+        return ConvertArray(StatsValueOrEmpty<std::vector<int64_t>>(member), length);
     }
 
     UNITY_INTERFACE_EXPORT uint64_t* StatsMemberGetUnsignedLongArray(const StatsMember* member, size_t* length)
     {
-        return ConvertArray(member->get<std::vector<uint64_t>>(), length);
+        return ConvertArray(StatsValueOrEmpty<std::vector<uint64_t>>(member), length);
     }
 
     UNITY_INTERFACE_EXPORT double* StatsMemberGetDoubleArray(const StatsMember* member, size_t* length)
     {
-        return ConvertArray(member->get<std::vector<double>>(), length);
+        return ConvertArray(StatsValueOrEmpty<std::vector<double>>(member), length);
     }
 
     UNITY_INTERFACE_EXPORT const char** StatsMemberGetStringArray(const StatsMember* member, size_t* length)
     {
-        const std::vector<std::string>& vec = member->get<std::vector<std::string>>();
+        const std::vector<std::string>& vec = StatsValueOrEmpty<std::vector<std::string>>(member);
         std::vector<const char*> vc;
         std::transform(vec.begin(), vec.end(), std::back_inserter(vc), ConvertString);
         return ConvertArray(vc, length);
@@ -768,14 +781,14 @@ extern "C"
     UNITY_INTERFACE_EXPORT const char**
     StatsMemberGetMapStringUint64(const StatsMember* member, uint64_t** values, size_t* length)
     {
-        std::map<std::string, uint64_t> map = member->get<std::map<std::string, uint64_t>>();
+        std::map<std::string, uint64_t> map = StatsValueOrEmpty<std::map<std::string, uint64_t>>(member);
         return StatsMemberGetMapStringValue(map, values, length);
     }
 
     UNITY_INTERFACE_EXPORT const char**
     StatsMemberGetMapStringDouble(const StatsMember* member, double** values, size_t* length)
     {
-        std::map<std::string, double> map = member->get<std::map<std::string, double>>();
+        std::map<std::string, double> map = StatsValueOrEmpty<std::map<std::string, double>>(member);
         return StatsMemberGetMapStringValue(map, values, length);
     }
 
