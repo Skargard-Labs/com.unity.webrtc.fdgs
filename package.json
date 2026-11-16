@@ -1,7 +1,7 @@
 {
   "name": "com.fdgs.webrtc",
   "displayName": "WebRTC (FDGS)",
-  "version": "3.3.0",
+  "version": "3.3.0-skgd.1",
   "unity": "6000.0",
   "description": "Community-maintained fork of the deprecated com.unity.webrtc package. Provides Real-Time Communications (RTC) capabilities for Unity: peer connections, audio and video streaming, and data channels.",
   "keywords": [

@@ -84,8 +84,8 @@ namespace webrtc
         // Captured frames, oldest first, that may still be waiting for the GPU to finish their copy. Only the newest
         // finished one is sent: handing WebRTC an unfinished frame made the encoder wait for the render thread, which
         // on Vulkan is what has to move on for the frame to finish (a timeout, then a dead encoder or a stall).
-        // Unity's "safe" frame number can trail the current one by two frames.
-        static constexpr size_t kMaxPendingFrames = 3;
+        // Unity's "safe" frame number trails the current one by 1-2 frames, and by up to ~8 with two players on one GPU.
+        static constexpr size_t kMaxPendingFrames = 8;
         std::deque<::webrtc::scoped_refptr<unity::webrtc::VideoFrame>> pending_;
         bool syncApplicationFramerate_;
     };

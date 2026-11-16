@@ -6,6 +6,26 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [3.3.0-skgd.1] - 2026-11-16
+
+Skargard Labs build of 3.3.0. Only the Linux x86_64 native plugin was rebuilt; the other platforms' binaries are 3.3.0's.
+
+### Fixed
+
+- Vulkan (Linux): video tracks froze for good when the player ran below ~17 fps (headless with several cameras, or two
+  players on one GPU). The encoder waited (60 ms) for the GPU to finish a frame's copy, but Unity's safe frame number only
+  advances when the render thread runs the next batch event, which a blocked main or render thread could not do; the frame
+  went to the encoder empty, it failed with no fallback codec, and a longer timeout only stalled the whole player.
+  `UnityVideoTrackSource` now keeps the last 8 captured frames and sends the newest one the GPU has finished, checked
+  without waiting (`IGraphicsDevice::IsSynced`, `GpuMemoryBufferInterface::IsReady`), and logs a warning whenever none is
+  finished. The frame buffer pool grows from 20 to 72 buffers to hold them.
+- Native stats getters returned through `RTC_CHECK` and aborted the process when a member held another type or no value;
+  they now log an error and return an empty value.
+- `RTCStats` getters threw `KeyNotFoundException` for a member the report doesn't have (e.g. `kind`); they now return the
+  default value.
+- One callback that threw on the main thread stopped every later WebRTC callback for good
+  (`ExecutableUnitySynchronizationContext`): each callback's exception is now logged and the queue keeps running.
+
 ## [3.3.0] - 2026-10-21
 
 ### Added

@@ -32,7 +32,7 @@ namespace webrtc
 
     // Each track keeps up to UnityVideoTrackSource::kMaxPendingFrames captured frames, plus the one being encoded:
     // room for 8 tracks.
-    static const size_t kLimitBufferCount = 32;
+    static const size_t kLimitBufferCount = 72;
     static constexpr TimeDelta kStaleFrameLimit = TimeDelta::Seconds(10);
     static const UnityProfilerMarkerDesc* s_MarkerEncode = nullptr;
     static const UnityProfilerMarkerDesc* s_MarkerDecode = nullptr;

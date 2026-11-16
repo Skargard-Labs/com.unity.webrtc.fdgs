@@ -78,7 +78,14 @@ namespace webrtc
             }
         }
         if (ready == pending_.end())
+        {
+            if (pending_.size() >= kMaxPendingFrames)
+            {
+                RTC_LOG(LS_WARNING) << "UnityVideoTrackSource: none of " << pending_.size()
+                                    << " captured frames finished on the GPU yet; dropping the oldest";
+            }
             return;
+        }
         ::webrtc::scoped_refptr<VideoFrame> frame = *ready;
         pending_.erase(pending_.begin(), ready + 1);
 
