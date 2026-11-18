@@ -6,6 +6,20 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [3.3.0-skgd.2] - 2026-11-18
+
+The Windows x86_64 native plugin (`webrtc.dll`) is now built from this fork too, by the "Native plugin (Windows)"
+workflow (run 44385332932, commit 9580104). Until now it was Unity's binary from 2025-09-16, without any fix made since.
+
+### Fixed
+
+- Windows: the player crashed (access violation in `I420Buffer::CropAndScaleFrom`) when a GPU readback failed while
+  WebRTC was scaling that frame down, e.g. a viewer's copy sent smaller (`scaleResolutionDownBy`) or downscaled for CPU or
+  bandwidth. The fix (`VideoFrameAdapter`, a failed readback drops the frame) was already in the source but not in the
+  Windows binary.
+- Windows now gets the 3.3.0-skgd.1 native fixes as well (ready frames only, larger pool, stats getters without
+  `RTC_CHECK`).
+
 ## [3.3.0-skgd.1] - 2026-11-16
 
 Skargard Labs build of 3.3.0. Only the Linux x86_64 native plugin was rebuilt; the other platforms' binaries are 3.3.0's.
