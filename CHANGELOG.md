@@ -6,6 +6,21 @@ and this project adheres to [Semantic Versioning](http://semver.org/spec/v2.0.0.
 
 ## [Unreleased]
 
+## [3.3.0-skgd.3] - 2026-12-10
+
+The macOS native plugin (`libwebrtc.dylib`) is now built from this fork too, by the "Native plugin (macOS)" workflow.
+Until now it was Unity's 3.3.0 binary. Windows and Linux rebuilt from the same commit.
+
+### Fixed
+
+- Use-after-free in native logging: calling `WebRTC.ConfigureNativeLogging(true, ...)` a second time (e.g. two Play
+  sessions without a domain reload) freed the previous log sink while libwebrtc still had it registered, and the next
+  native log line crashed (`rtc::LogMessage::~LogMessage`, seen on Editor quit from `~WebRtcVoiceEngine`).
+  `UnityLogStream::AddLogStream` now unregisters the old sink first.
+- Every callback registered with native code (native log, stats, SDP observers, transformed frames, peer connection,
+  data channel and media stream events, video renderer resize) is kept in a static field. They were temporary
+  delegates made from method groups, which the GC could collect while native code still held their function pointers.
+
 ## [3.3.0-skgd.2] - 2026-11-18
 
 The Windows x86_64 native plugin (`webrtc.dll`) is now built from this fork too, by the "Native plugin (Windows)"

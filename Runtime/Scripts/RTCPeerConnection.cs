@@ -643,16 +643,27 @@ namespace Unity.WebRTC
             InitCallback();
         }
 
+        // Native code keeps these function pointers after registration, so the delegates must stay reachable:
+        // temporary ones made from the method groups could be collected while native code still calls them.
+        static readonly DelegateNativeOnIceConnectionChange s_onIceConnectionChange = PCOnIceConnectionChange;
+        static readonly DelegateNativeOnConnectionStateChange s_onConnectionStateChange = PCOnConnectionStateChange;
+        static readonly DelegateNativeOnIceGatheringChange s_onIceGatheringChange = PCOnIceGatheringChange;
+        static readonly DelegateNativeOnIceCandidate s_onIceCandidate = PCOnIceCandidate;
+        static readonly DelegateNativeOnDataChannel s_onDataChannel = PCOnDataChannel;
+        static readonly DelegateNativeOnNegotiationNeeded s_onNegotiationNeeded = PCOnNegotiationNeeded;
+        static readonly DelegateNativeOnTrack s_onTrack = PCOnTrack;
+        static readonly DelegateNativeOnRemoveTrack s_onRemoveTrack = PCOnRemoveTrack;
+
         void InitCallback()
         {
-            NativeMethods.PeerConnectionRegisterIceConnectionChange(self, PCOnIceConnectionChange);
-            NativeMethods.PeerConnectionRegisterConnectionStateChange(self, PCOnConnectionStateChange);
-            NativeMethods.PeerConnectionRegisterIceGatheringChange(self, PCOnIceGatheringChange);
-            NativeMethods.PeerConnectionRegisterOnIceCandidate(self, PCOnIceCandidate);
-            NativeMethods.PeerConnectionRegisterOnDataChannel(self, PCOnDataChannel);
-            NativeMethods.PeerConnectionRegisterOnRenegotiationNeeded(self, PCOnNegotiationNeeded);
-            NativeMethods.PeerConnectionRegisterOnTrack(self, PCOnTrack);
-            NativeMethods.PeerConnectionRegisterOnRemoveTrack(self, PCOnRemoveTrack);
+            NativeMethods.PeerConnectionRegisterIceConnectionChange(self, s_onIceConnectionChange);
+            NativeMethods.PeerConnectionRegisterConnectionStateChange(self, s_onConnectionStateChange);
+            NativeMethods.PeerConnectionRegisterIceGatheringChange(self, s_onIceGatheringChange);
+            NativeMethods.PeerConnectionRegisterOnIceCandidate(self, s_onIceCandidate);
+            NativeMethods.PeerConnectionRegisterOnDataChannel(self, s_onDataChannel);
+            NativeMethods.PeerConnectionRegisterOnRenegotiationNeeded(self, s_onNegotiationNeeded);
+            NativeMethods.PeerConnectionRegisterOnTrack(self, s_onTrack);
+            NativeMethods.PeerConnectionRegisterOnRemoveTrack(self, s_onRemoveTrack);
         }
 
         /// <summary>

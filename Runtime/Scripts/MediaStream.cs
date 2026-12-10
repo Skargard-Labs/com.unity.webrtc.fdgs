@@ -227,12 +227,17 @@ namespace Unity.WebRTC
         /// 
         /// </summary>
         /// <param name="ptr"></param>
+        // Native code keeps these function pointers after registration, so the delegates must stay reachable:
+        // temporary ones made from the method groups could be collected while native code still calls them.
+        static readonly DelegateNativeMediaStreamOnAddTrack s_onAddTrack = MediaStreamOnAddTrack;
+        static readonly DelegateNativeMediaStreamOnRemoveTrack s_onRemoveTrack = MediaStreamOnRemoveTrack;
+
         internal MediaStream(IntPtr ptr) : base(ptr)
         {
             WebRTC.Table.Add(self, this);
             WebRTC.Context.RegisterMediaStreamObserver(this);
-            WebRTC.Context.MediaStreamRegisterOnAddTrack(this, MediaStreamOnAddTrack);
-            WebRTC.Context.MediaStreamRegisterOnRemoveTrack(this, MediaStreamOnRemoveTrack);
+            WebRTC.Context.MediaStreamRegisterOnAddTrack(this, s_onAddTrack);
+            WebRTC.Context.MediaStreamRegisterOnRemoveTrack(this, s_onRemoveTrack);
         }
 
         [AOT.MonoPInvokeCallback(typeof(DelegateNativeMediaStreamOnAddTrack))]

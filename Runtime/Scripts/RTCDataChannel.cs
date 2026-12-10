@@ -790,14 +790,21 @@ namespace Unity.WebRTC
         }
 
 
+        // Native code keeps these function pointers after registration, so the delegates must stay reachable:
+        // temporary ones made from the method groups could be collected while native code still calls them.
+        static readonly DelegateNativeOnMessage s_onMessage = DataChannelNativeOnMessage;
+        static readonly DelegateNativeOnOpen s_onOpen = DataChannelNativeOnOpen;
+        static readonly DelegateNativeOnClose s_onClose = DataChannelNativeOnClose;
+        static readonly DelegateNativeOnError s_onError = DataChannelNativeOnError;
+
         internal RTCDataChannel(IntPtr ptr, RTCPeerConnection peerConnection)
             : base(ptr)
         {
             WebRTC.Table.Add(self, this);
-            WebRTC.Context.DataChannelRegisterOnMessage(self, DataChannelNativeOnMessage);
-            WebRTC.Context.DataChannelRegisterOnOpen(self, DataChannelNativeOnOpen);
-            WebRTC.Context.DataChannelRegisterOnClose(self, DataChannelNativeOnClose);
-            WebRTC.Context.DataChannelRegisterOnError(self, DataChannelNativeOnError);
+            WebRTC.Context.DataChannelRegisterOnMessage(self, s_onMessage);
+            WebRTC.Context.DataChannelRegisterOnOpen(self, s_onOpen);
+            WebRTC.Context.DataChannelRegisterOnClose(self, s_onClose);
+            WebRTC.Context.DataChannelRegisterOnError(self, s_onError);
         }
 
         /// <summary>

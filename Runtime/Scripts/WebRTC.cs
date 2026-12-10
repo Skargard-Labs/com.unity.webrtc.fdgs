@@ -750,6 +750,14 @@ namespace Unity.WebRTC
             s_syncContext = new ExecutableUnitySynchronizationContext(SynchronizationContext.Current);
         }
 
+        // Native code keeps these function pointers after registration, so the delegates must stay reachable:
+        // temporary ones made from the method groups could be collected while native code still calls them.
+        static readonly DelegateCollectStats s_onCollectStats = OnCollectStatsCallback;
+        static readonly DelegateNativeCreateSessionDesc s_onCreateSessionDescription = OnCreateSessionDescription;
+        static readonly DelegateSetLocalDescription s_onSetLocalDescription = OnSetLocalDescription;
+        static readonly DelegateSetRemoteDescription s_onSetRemoteDescription = OnSetRemoteDescription;
+        static readonly DelegateTransformedFrame s_onSetTransformedFrame = OnSetTransformedFrame;
+
         internal static void InitializeInternal(bool limitTextureSize = true, bool enableNativeLog = false,
             NativeLoggingSeverity nativeLoggingSeverity = NativeLoggingSeverity.Info)
         {
@@ -757,11 +765,11 @@ namespace Unity.WebRTC
                 throw new InvalidOperationException("Already initialized WebRTC.");
 
             NativeMethods.RegisterDebugLog(s_debugLog, enableNativeLog, nativeLoggingSeverity);
-            NativeMethods.StatsCollectorRegisterCallback(OnCollectStatsCallback);
-            NativeMethods.CreateSessionDescriptionObserverRegisterCallback(OnCreateSessionDescription);
-            NativeMethods.SetLocalDescriptionObserverRegisterCallback(OnSetLocalDescription);
-            NativeMethods.SetRemoteDescriptionObserverRegisterCallback(OnSetRemoteDescription);
-            NativeMethods.SetTransformedFrameRegisterCallback(OnSetTransformedFrame);
+            NativeMethods.StatsCollectorRegisterCallback(s_onCollectStats);
+            NativeMethods.CreateSessionDescriptionObserverRegisterCallback(s_onCreateSessionDescription);
+            NativeMethods.SetLocalDescriptionObserverRegisterCallback(s_onSetLocalDescription);
+            NativeMethods.SetRemoteDescriptionObserverRegisterCallback(s_onSetRemoteDescription);
+            NativeMethods.SetTransformedFrameRegisterCallback(s_onSetTransformedFrame);
 #if UNITY_IOS && !UNITY_EDITOR
             NativeMethods.RegisterRenderingWebRTCPlugin();
 #endif

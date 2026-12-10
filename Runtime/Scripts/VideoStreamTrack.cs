@@ -423,9 +423,13 @@ namespace Unity.WebRTC
         public IntPtr TexturePtr { get; private set; }
         public bool customTextureUpload { get; private set; }
 
+        // Native code keeps these function pointers after registration, so the delegates must stay reachable:
+        // temporary ones made from the method groups could be collected while native code still calls them.
+        static readonly DelegateVideoFrameResize s_onVideoFrameResize = OnVideoFrameResize;
+
         public UnityVideoRenderer(VideoStreamTrack track, bool needFlip)
         {
-            self = WebRTC.Context.CreateVideoRenderer(OnVideoFrameResize, needFlip);
+            self = WebRTC.Context.CreateVideoRenderer(s_onVideoFrameResize, needFlip);
             this.track = track;
             NativeMethods.VideoTrackAddOrUpdateSink(track.GetSelfOrThrow(), self);
             WebRTC.Table.Add(self, this);
