@@ -58,6 +58,13 @@ jobs:
           path: VULKAN_SDK
           key: vulkan-sdk-${{ runner.os }}-${{ env.VULKAN_SDK_VERSION }}-headers-loader
 
+      # setup-vulkan-sdk unzips with bash's unzip, which the windows-2022 image no longer has (2026-12).
+      - name: Install unzip
+        if: steps.vulkan-cache.outputs.cache-hit != 'true'
+        shell: pwsh
+        run: |
+          if (-not (Get-Command unzip -ErrorAction SilentlyContinue)) { choco install unzip --no-progress -y }
+
       - name: Install Vulkan headers and loader
         if: steps.vulkan-cache.outputs.cache-hit != 'true'
         uses: humbletim/setup-vulkan-sdk@v1.2.1
