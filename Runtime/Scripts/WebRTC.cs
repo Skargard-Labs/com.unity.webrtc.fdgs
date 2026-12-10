@@ -738,6 +738,11 @@ namespace Unity.WebRTC
         private static SynchronizationContext s_syncContext;
         private static ILogger s_logger;
 
+        // Native code keeps this callback (and the native log sink calls it) after RegisterDebugLog
+        // returns, so the delegate must stay reachable: a temporary one from the method group
+        // could be collected while native code still holds its function pointer.
+        private static readonly DelegateDebugLog s_debugLog = DebugLog;
+
         [RuntimeInitializeOnLoadMethod]
         static void RuntimeInitializeOnLoadMethod()
         {
@@ -751,7 +756,7 @@ namespace Unity.WebRTC
             if (s_context != null)
                 throw new InvalidOperationException("Already initialized WebRTC.");
 
-            NativeMethods.RegisterDebugLog(DebugLog, enableNativeLog, nativeLoggingSeverity);
+            NativeMethods.RegisterDebugLog(s_debugLog, enableNativeLog, nativeLoggingSeverity);
             NativeMethods.StatsCollectorRegisterCallback(OnCollectStatsCallback);
             NativeMethods.CreateSessionDescriptionObserverRegisterCallback(OnCreateSessionDescription);
             NativeMethods.SetLocalDescriptionObserverRegisterCallback(OnSetLocalDescription);
@@ -906,7 +911,7 @@ namespace Unity.WebRTC
         {
             if (enableNativeLogging)
             {
-                NativeMethods.RegisterDebugLog(DebugLog, enableNativeLogging, nativeLoggingSeverity);
+                NativeMethods.RegisterDebugLog(s_debugLog, enableNativeLogging, nativeLoggingSeverity);
             }
             else
             {

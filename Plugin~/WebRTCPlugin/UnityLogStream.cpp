@@ -22,6 +22,11 @@ namespace webrtc
     void UnityLogStream::AddLogStream(DelegateDebugLog callback, ::webrtc::LoggingSeverity loggingSeverity)
     {
         ::webrtc::LogMessage::LogTimestamps(true);
+        // Unregister the previous sink before freeing it. Replacing it while it is still in
+        // LogMessage's sink list left a dangling pointer there, and the next native log line
+        // (e.g. from ~WebRtcVoiceEngine on Editor quit) used freed memory. Happens when
+        // logging is configured twice without a domain reload in between.
+        RemoveLogStream();
         log_stream.reset(new UnityLogStream(callback));
         ::webrtc::LogMessage::AddLogToStream(log_stream.get(), loggingSeverity);
     }
